@@ -202,9 +202,9 @@ def build_fx_risers_automation() -> Dict[str, np.ndarray]:
         # End of Drop 1B B63-B64 diagonal pitch riser (seen in 07_drop1b_p2.png!)
         add_pitch_riser(63 + cyc, 0, 64 + cyc, 8, amp_max=0.68, f0=740.0, f1=3136.0)
 
-        # Breakdown 2 (B65) / Outro (B129) Impact + soft Downlifter!
-        add_impact(65 + cyc, 0.82)
-        add_downlifter(bar_time(65 + cyc, 0), 3.2, amp_max=0.44, f0=9500.0, f1=300.0)
+        # Breakdown 2 (B65) / Outro (B129) warm impact + calibrated airy wash (balanced 1.8-14kHz!)
+        add_impact(65 + cyc, 0.76)
+        add_downlifter(bar_time(65 + cyc, 0), 2.6, amp_max=0.33, f0=6200.0, f1=260.0)
 
     return {
         "noise_amp": noise_amp, "noise_freq": noise_freq,
