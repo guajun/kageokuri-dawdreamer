@@ -49,12 +49,8 @@ def build_reese_events() -> List[BassEvent]:
     ]
     events: List[BassEvent] = []
     for cycle_off in [0, 64]:
-        # Subtle pulsing low bass entering in Build 2 (B45-B48) / Build 4 (B109-B112)
-        for i, rt in enumerate(["Gb1", "Ab1", "Bb1"]):
-            events.append((45 + cycle_off + i, 0, 15.8, rt, 64 + i * 10, None, 1.0))
-        events.append((48 + cycle_off, 0, 7.8, "Bb1", 86, None, 1.0))
-
-        # Full Drop 1B / Drop 2B 16-bar progression
+        # Original Build 2/4 (B45-B48, B109-B112) has NO sub bass drone (sub < -30dB between kicks!);
+        # Reese bass enters cleanly on Drop 1B / Drop 2B downbeat (B49 / B113).
         for idx, rt in enumerate(roots_1b):
             bar = 49 + cycle_off + idx
             dur = 15.85 if idx < 15 else 15.4
