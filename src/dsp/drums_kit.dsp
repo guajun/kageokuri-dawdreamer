@@ -69,15 +69,22 @@ c_burst = perc(0.0003, 0.011, c_tr)
 clapL = (nL : fi.bandpass(2, 950.0, 9500.0)) * c_burst * c_v * 0.75;
 clapR = (nR : fi.bandpass(2, 1000.0, 9800.0)) * c_burst * c_v * 0.75;
 
-// --- 4. PITCH-AUTOMATED BUILD SNARE ROLL (crisp percussive noise + tight body, zero chromatic smear!) ---
+// --- 4. PUNCHY EDM BUILD SNARE (Fitted to measured B45-B47: huge 215->178Hz body + crisp 0..8ms snap; high-passes cleanly at B48!) ---
 bs_tr = edge(t_bsnare);
 bs_v  = vlat(t_bsnare);
-bs_f  = max(140.0, min(950.0, bs_pitch));
-bs_body = os.hs_oscsin(bs_f * (1.0 + 0.35 * pdecay(0.010, bs_tr)), bs_tr) * perc(0.0003, 0.036, bs_tr);
-bs_noiL = (nL : fi.bandpass(2, max(900.0, bs_f * 2.4), 14000.0)) * perc(0.0003, 0.058, bs_tr) * 0.88;
-bs_noiR = (nR : fi.bandpass(2, max(900.0, bs_f * 2.4), 14000.0)) * perc(0.0003, 0.058, bs_tr) * 0.88;
-bsnareL = (bs_body * 0.45 + bs_noiL) * bs_v * 1.05 : aa.tanh1;
-bsnareR = (bs_body * 0.45 + bs_noiR) * bs_v * 1.05 : aa.tanh1;
+bs_f  = max(140.0, min(1150.0, bs_pitch));
+// Exact measured pitch drop (~215Hz -> 178Hz when bs_f=183Hz) + finite 72ms punch body peaking +35..50ms, clean cut by +100ms!
+bs_f_inst = bs_f * (0.97 + 0.24 * pdecay(0.022, bs_tr));
+bs_benv   = gate_ms(66.0, bs_tr) : en.adsr(0.012, 0.018, 0.94, 0.024);
+// Attenuate tonal body smoothly when bs_pitch sweeps up into B48's high-passed >700Hz roll!
+bs_body_w = max(0.18, min(1.0, (680.0 - bs_f) / 420.0));
+bs_body   = os.hs_oscsin(bs_f_inst, bs_tr) * bs_benv * 1.25 * bs_body_w;
+// Crisp 0..10ms snare transient snap + stereo wire tail
+bs_snap   = (nM : fi.bandpass(2, 1300.0, 13500.0)) * perc(0.0002, 0.014, bs_tr) * 0.92;
+bs_noiL   = (nL : fi.bandpass(2, max(1100.0, bs_f * 2.2), 14000.0)) * perc(0.0005, 0.068, bs_tr) * 0.72;
+bs_noiR   = (nR : fi.bandpass(2, max(1150.0, bs_f * 2.2), 14200.0)) * perc(0.0005, 0.068, bs_tr) * 0.72;
+bsnareL   = (bs_body + bs_snap * 0.85 + bs_noiL) * bs_v * 1.18 : aa.tanh1;
+bsnareR   = (bs_body + bs_snap * 0.85 + bs_noiR) * bs_v * 1.18 : aa.tanh1;
 
 // --- 5. METALLIC HI-HATS (808/909 6-osc inharmonic bank + stereo air noise) ---
 metal = (os.square(312.0) + os.square(458.0) + os.square(637.0) + os.square(845.0) + os.square(1131.0) + os.square(1517.0)) * 0.16
