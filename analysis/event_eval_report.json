@@ -1,0 +1,207 @@
+{
+  "drums": {
+    "drumsep_classes": {
+      "kick": {
+        "ref_hits": 182,
+        "est_hits": 174,
+        "precision": 0.977,
+        "recall": 0.9341,
+        "f1": 0.9551
+      },
+      "snare": {
+        "ref_hits": 239,
+        "est_hits": 211,
+        "precision": 0.8626,
+        "recall": 0.7615,
+        "f1": 0.8089
+      },
+      "toms": {
+        "ref_hits": 44,
+        "est_hits": 20,
+        "precision": 0.85,
+        "recall": 0.3864,
+        "f1": 0.5312
+      },
+      "hh": {
+        "ref_hits": 686,
+        "est_hits": 558,
+        "precision": 0.9624,
+        "recall": 0.7828,
+        "f1": 0.8633
+      },
+      "ride": {
+        "ref_hits": 1,
+        "est_hits": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "crash": {
+        "ref_hits": 2,
+        "est_hits": 14,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      }
+    },
+    "drum_sections": {
+      "Build1": {
+        "env_corr": 0.7072,
+        "onset_corr": 0.7507
+      },
+      "Drop1A": {
+        "env_corr": 0.8919,
+        "onset_corr": 0.7837
+      },
+      "Build2": {
+        "env_corr": 0.7415,
+        "onset_corr": 0.7387
+      },
+      "Drop1B": {
+        "env_corr": 0.9228,
+        "onset_corr": 0.8216
+      },
+      "Build3": {
+        "env_corr": 0.7012,
+        "onset_corr": 0.7394
+      },
+      "Drop2A": {
+        "env_corr": 0.8896,
+        "onset_corr": 0.8093
+      },
+      "Build4": {
+        "env_corr": 0.6933,
+        "onset_corr": 0.7246
+      },
+      "Drop2B": {
+        "env_corr": 0.9265,
+        "onset_corr": 0.8489
+      }
+    }
+  },
+  "piano": {
+    "IntroA": {
+      "ref_notes": 251,
+      "est_notes": 136,
+      "onset_f1": 0.6253,
+      "onset_offset_f1": 0.2326
+    },
+    "IntroB": {
+      "ref_notes": 269,
+      "est_notes": 128,
+      "onset_f1": 0.4685,
+      "onset_offset_f1": 0.1713
+    },
+    "Break2A": {
+      "ref_notes": 204,
+      "est_notes": 136,
+      "onset_f1": 0.5412,
+      "onset_offset_f1": 0.2176
+    },
+    "Break2B": {
+      "ref_notes": 288,
+      "est_notes": 128,
+      "onset_f1": 0.4423,
+      "onset_offset_f1": 0.1442
+    },
+    "OutroA": {
+      "ref_notes": 200,
+      "est_notes": 137,
+      "onset_f1": 0.6053,
+      "onset_offset_f1": 0.2671
+    },
+    "OutroB": {
+      "ref_notes": 146,
+      "est_notes": 77,
+      "onset_f1": 0.6188,
+      "onset_offset_f1": 0.2601
+    }
+  },
+  "bass_synth": {
+    "bass": {
+      "Build1": {
+        "env_corr": 0.0,
+        "chroma": 0.0,
+        "orig_rms": -27.7,
+        "build_rms": -240.0
+      },
+      "Drop1A": {
+        "env_corr": 0.9603,
+        "chroma": 0.9101,
+        "orig_rms": -11.5,
+        "build_rms": -9.6
+      },
+      "Build2": {
+        "env_corr": 0.0449,
+        "chroma": 0.0871,
+        "orig_rms": -22.6,
+        "build_rms": -48.5
+      },
+      "Drop1B": {
+        "env_corr": 0.935,
+        "chroma": 0.9916,
+        "orig_rms": -10.6,
+        "build_rms": -9.5
+      },
+      "Drop2A": {
+        "env_corr": 0.9839,
+        "chroma": 0.901,
+        "orig_rms": -11.2,
+        "build_rms": -9.6
+      },
+      "Drop2B": {
+        "env_corr": 0.9267,
+        "chroma": 0.9921,
+        "orig_rms": -10.6,
+        "build_rms": -9.4
+      }
+    },
+    "synth": {
+      "IntroB": {
+        "env_corr": 0.633,
+        "onset_corr": 0.5275,
+        "chroma": 0.6695
+      },
+      "Build1": {
+        "env_corr": 0.4738,
+        "onset_corr": 0.3344,
+        "chroma": 0.798
+      },
+      "Drop1A": {
+        "env_corr": 0.7385,
+        "onset_corr": 0.3973,
+        "chroma": 0.6979
+      },
+      "Build2": {
+        "env_corr": 0.6549,
+        "onset_corr": 0.4954,
+        "chroma": 0.7656
+      },
+      "Drop1B": {
+        "env_corr": 0.8424,
+        "onset_corr": 0.5348,
+        "chroma": 0.8061
+      },
+      "Build3": {
+        "env_corr": 0.4855,
+        "onset_corr": 0.3063,
+        "chroma": 0.7891
+      },
+      "Drop2A": {
+        "env_corr": 0.6451,
+        "onset_corr": 0.3842,
+        "chroma": 0.7038
+      },
+      "Build4": {
+        "env_corr": 0.6127,
+        "onset_corr": 0.5031,
+        "chroma": 0.7121
+      },
+      "Drop2B": {
+        "env_corr": 0.8485,
+        "onset_corr": 0.5098,
+        "chroma": 0.8116
+      }
+    }
+  }
+}
