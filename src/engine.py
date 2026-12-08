@@ -78,6 +78,7 @@ def render_song(
     export_midi: bool = True,
     mix_gains: Dict[str, float] | None = None,
     master_params: Dict[str, float] | None = None,
+    export_stems_dir: str | None = None,
 ) -> np.ndarray:
     t_start = time.time()
     gains = dict(DEFAULT_MIX_GAINS)
@@ -207,9 +208,33 @@ def render_song(
         (p_master,      ["bus_master_pre"]),
     ]
 
+    if export_stems_dir:
+        for proc in [p_piano, p_ost, p_saw, p_pluck, p_kawaii, p_anthem, sc_synth, sc_bass, p_drums, p_fx]:
+            proc.record = True
+
     eng.load_graph(graph)
     eng.render(DURATION_SEC)
     audio = eng.get_audio().T  # (samples, 2)
+
+    if export_stems_dir:
+        os.makedirs(export_stems_dir, exist_ok=True)
+        def _fit(arr: np.ndarray) -> np.ndarray:
+            arr = arr.T
+            if len(arr) > TOTAL_SAMPLES:
+                return arr[:TOTAL_SAMPLES]
+            if len(arr) < TOTAL_SAMPLES:
+                return np.concatenate([arr, np.zeros((TOTAL_SAMPLES - len(arr), 2), dtype=np.float32)], axis=0)
+            return arr
+        stem_map = {
+            "drums": _fit(p_drums.get_audio()) * gains["drums_kit"],
+            "bass":  _fit(sc_bass.get_audio()),
+            "piano": _fit(p_piano.get_audio()) * gains["piano_grand"] + _fit(p_ost.get_audio()) * gains["piano_ostinato"],
+            "synth": _fit(sc_synth.get_audio()),
+            "fx":    _fit(p_fx.get_audio()) * gains["fx_risers"],
+        }
+        for sname, sdata in stem_map.items():
+            sdata = np.clip(np.nan_to_num(sdata, nan=0.0), -0.999, 0.999)
+            sf.write(os.path.join(export_stems_dir, f"{sname}.wav"), sdata, SAMPLE_RATE, subtype="PCM_16")
 
     # Guarantee exact 10,372,320 sample length matching original Kageokuri.flac
     if len(audio) > TOTAL_SAMPLES:

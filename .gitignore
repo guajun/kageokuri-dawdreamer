@@ -4,11 +4,17 @@
 __pycache__/
 *.py[cod]
 
-# Exclude any original audio clips, separated stems, and A/B clips
+# Exclude any original audio clips, separated stems, model weights, and A/B clips
 analysis/stems/
+analysis/models/
+analysis/transcriptions/
+analysis/debug_*/
 analysis/clips/
 analysis/stem_clips/
 analysis/ab_clips/
 analysis/plots/
 *.wav
 *.mp3
+*.ckpt
+*.pth
+*.onnx
