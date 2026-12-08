@@ -40,11 +40,25 @@ def build_sidechain_automation(drum_hits: Dict[str, list]) -> Dict[str, np.ndarr
                 _apply_sc_duck(sc_synth, bar_time(bar, s16), depth=0.86,  hold_ms=80.0,  rel_ms=130.0, curve=1.35)
                 _apply_sc_duck(sc_bass,  bar_time(bar, s16), depth=0.22,  hold_ms=20.0,  rel_ms=65.0,  curve=1.20)
 
-        # Build 2 / Build 4 (B41-B48): exact 1/2-bar pumping discovered in analyze_builds_env.py!
-        for i in range(8):
+        # Build 2 / Build 4 (B41-B48): PROGRESSIVE sidechain pumping measured from B41-B48 LO envelope!
+        # B41-B44: 1/2-bar deep pump (s00, s08)
+        for i in range(4):
             bar = 41 + cyc + i
             for s16 in [0, 8]:
-                _apply_sc_duck(sc_synth, bar_time(bar, s16), depth=0.78, hold_ms=65.0, rel_ms=165.0, curve=1.25)
+                _apply_sc_duck(sc_synth, bar_time(bar, s16), depth=0.84, hold_ms=75.0, rel_ms=175.0, curve=1.35)
+        # B45-B46: 1/4-note pump locked to giant 183Hz Build Snare (deeper on s00, s08; tighter on s04, s12!)
+        for i in range(2):
+            bar = 45 + cyc + i
+            for s16 in [0, 8]:
+                _apply_sc_duck(sc_synth, bar_time(bar, s16), depth=0.86, hold_ms=70.0, rel_ms=145.0, curve=1.35)
+            for s16 in [4, 12]:
+                _apply_sc_duck(sc_synth, bar_time(bar, s16), depth=0.72, hold_ms=42.0, rel_ms=115.0, curve=1.30)
+        # B47: 1/8th-note pump locked directly to 1/8th Build Snare!
+        for s16 in range(0, 16, 2):
+            _apply_sc_duck(sc_synth, bar_time(47 + cyc, s16), depth=0.80, hold_ms=30.0, rel_ms=85.0, curve=1.30)
+        # B48 s00..s07: quick 1/8th pump, then WIDE OPEN at s08..s15 for giant F5->Ab5 call!
+        for s16 in [0, 2, 4, 6]:
+            _apply_sc_duck(sc_synth, bar_time(48 + cyc, s16), depth=0.72, hold_ms=25.0, rel_ms=75.0, curve=1.25)
 
         # Drop 1B / 2B: EXACT 25ms-measured EDM sidechain!
         for i in range(15):
@@ -53,10 +67,12 @@ def build_sidechain_automation(drum_hits: Dict[str, list]) -> Dict[str, np.ndarr
                 _apply_sc_duck(sc_synth, bar_time(bar, s16), depth=0.97, hold_ms=142.0, rel_ms=155.0, curve=1.55)
                 _apply_sc_duck(sc_bass,  bar_time(bar, s16), depth=0.94, hold_ms=105.0, rel_ms=195.0, curve=1.45)
 
-        # Light pumping in Build 1 B21-B23 on 4-on-floor kicks
+        # Build 1 / Build 3: progressive pumping on B21-B22 (1/4) and B23 (1/8) matching measured CHD envelope!
         for bar, s16, vel in drum_hits["kick"]:
-            if (21 + cyc) <= bar <= (23 + cyc):
-                _apply_sc_duck(sc_synth, bar_time(bar, s16), depth=0.72, hold_ms=65.0, rel_ms=135.0, curve=1.30)
+            if (21 + cyc) <= bar <= (22 + cyc):
+                _apply_sc_duck(sc_synth, bar_time(bar, s16), depth=0.68, hold_ms=55.0, rel_ms=135.0, curve=1.30)
+            elif bar == (23 + cyc):
+                _apply_sc_duck(sc_synth, bar_time(bar, s16), depth=0.64, hold_ms=28.0, rel_ms=78.0, curve=1.25)
 
     return {"sc_synth": sc_synth, "sc_bass": sc_bass}
 
@@ -66,30 +82,30 @@ def build_supersaw_automation() -> Dict[str, np.ndarray]:
     cutoff = np.full(AUTO_LEN, 14500.0, dtype=np.float32)
 
     for cyc in [0, 64]:
-        # Intro B B09-B12 / Break 2B B73-B76: ultra-warm low-passed pad (420Hz -> 820Hz)
+        # Intro B B09-B12 / Break 2B B73-B76: ultra-warm low-passed pad verified by phase-cancellation (320Hz -> 540Hz)
         k0 = sec_to_tick(bar_time(9 + cyc, 0))
         k1 = sec_to_tick(bar_time(13 + cyc, 0))
-        cutoff[k0:k1] = np.geomspace(420.0, 820.0, k1 - k0).astype(np.float32)
+        cutoff[k0:k1] = np.geomspace(320.0, 540.0, k1 - k0).astype(np.float32)
 
-        # Intro B B13-B16 / Break 2B B77-B80: warm pad swelling open (820Hz -> 4200Hz)
+        # Intro B B13-B16 / Break 2B B77-B80: warm pad swelling open (540Hz -> 3600Hz)
         k0 = sec_to_tick(bar_time(13 + cyc, 0))
         k1 = sec_to_tick(bar_time(17 + cyc, 0))
-        cutoff[k0:k1] = np.geomspace(820.0, 4200.0, k1 - k0).astype(np.float32)
+        cutoff[k0:k1] = np.geomspace(540.0, 3600.0, k1 - k0).astype(np.float32)
 
-        # Build 1 B17-B24 / Build 3 B81-B88: filter sweeps open from 3200Hz -> 14000Hz!
+        # Build 1 B17-B24 / Build 3 B81-B88: filter sweeps open from 3200Hz -> 14500Hz!
         k0 = sec_to_tick(bar_time(17 + cyc, 0))
         k1 = sec_to_tick(bar_time(25 + cyc, 0))
         cutoff[k0:k1] = np.geomspace(3200.0, 14500.0, k1 - k0).astype(np.float32)
 
         # Drop 1A / 2A (B25-B40, B89-B104):
-        # 1) Exact -12 semitone pitch-dive chord on Bar +0 s00..s05! (Seen vividly in 08_drop1a_chords.png!)
-        # 2) Exact +2.5 semitone upward pitch scoop on Bar +0 s12 (Dbadd9) & Bar +2 s12 (Bbm7)!
+        # 1) Exact pitch-dive chord on Bar +0 s00.8..s03.4 (returns cleanly to 0st before s04.2 chord re-entry!)
+        # 2) Exact upward pitch scoop on Bar +0 s12 (Dbadd9) & Bar +2 s12 (Bbm7)!
         for rep in range(4):
             b = 25 + cyc + rep * 4
-            # Fast crisp pitch dive: 0st -> -10.0st over 2.4 steps (240ms) so zero chromatic smear!
-            kd0 = sec_to_tick(bar_time(b + 0, 0.2))
-            kd1 = sec_to_tick(bar_time(b + 0, 2.7))
-            bend[kd0:kd1] = np.linspace(0.0, -10.0, kd1 - kd0, dtype=np.float32)
+            # Pitch dive spans cleanly across s00.8..s04.2 (note gates off at s03.75 + 60ms release = s04.35 -> zero snap-back!)
+            kd0 = sec_to_tick(bar_time(b + 0, 0.8))
+            kd1 = sec_to_tick(bar_time(b + 0, 4.35))
+            bend[kd0:kd1] = np.linspace(0.0, -9.0, kd1 - kd0, dtype=np.float32)
             # Upward scoop into Dbadd9 at Bar +0 s12 (-2.5st -> 0st over 1.2 steps = 120ms)
             ks0 = sec_to_tick(bar_time(b + 0, 12.0))
             ks1 = sec_to_tick(bar_time(b + 0, 13.3))
@@ -99,7 +115,12 @@ def build_supersaw_automation() -> Dict[str, np.ndarray]:
             kb1 = sec_to_tick(bar_time(b + 2, 13.3))
             bend[kb0:kb1] = np.linspace(-2.5, 0.0, kb1 - kb0, dtype=np.float32)
 
-        # Drop 1B / 2B: wide open bright 16kHz wall!
+        # Build 2 / Build 4 (B41-B48 s08): sustained supersaw wall sweeps smoothly 1100Hz -> 14500Hz!
+        k0 = sec_to_tick(bar_time(41 + cyc, 0))
+        k1 = sec_to_tick(bar_time(48 + cyc, 8))
+        cutoff[k0:k1] = np.geomspace(1100.0, 14500.0, k1 - k0).astype(np.float32)
+
+        # Drop 1B / 2B: wide open bright 16.5kHz wall!
         k0 = sec_to_tick(bar_time(48 + cyc, 8))
         k1 = sec_to_tick(bar_time(65 + cyc, 0))
         cutoff[k0:k1] = 16500.0
@@ -118,10 +139,15 @@ def build_pluck_and_lead_filters() -> Dict[str, np.ndarray]:
         k1 = sec_to_tick(bar_time(17 + cyc, 0))
         kawaii_cut[k0:k1] = np.geomspace(3600.0, 17000.0, k1 - k0).astype(np.float32)
 
-        # Build 2 / Build 4 (B41..B48, B105..B112): Gated pluck filter climbs 1600Hz -> 15000Hz!
+        # Build 1 / Build 3 (B17..B24, B81..B88): subtle shimmering 1/8th bell-pluck filter opens 2800Hz -> 8500Hz!
+        k0 = sec_to_tick(bar_time(17 + cyc, 0))
+        k1 = sec_to_tick(bar_time(24 + cyc, 0))
+        pluck_cut[k0:k1] = np.geomspace(2800.0, 8500.0, k1 - k0).astype(np.float32)
+
+        # Build 2 / Build 4 (B41..B48, B105..B112): rising arpeggio pluck filter climbs 2000Hz -> 15000Hz!
         k0 = sec_to_tick(bar_time(41 + cyc, 0))
         k1 = sec_to_tick(bar_time(48 + cyc, 8))
-        pluck_cut[k0:k1] = np.geomspace(1600.0, 15000.0, k1 - k0).astype(np.float32)
+        pluck_cut[k0:k1] = np.geomspace(2000.0, 15000.0, k1 - k0).astype(np.float32)
 
         # Build 2 Reese low swell filter opens gently 220Hz -> 620Hz
         k0 = sec_to_tick(bar_time(45 + cyc, 0))
