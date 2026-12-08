@@ -1,0 +1,14 @@
+# Virtual environments & Python caches
+.venv/
+.venv_sep/
+__pycache__/
+*.py[cod]
+
+# Exclude any original audio clips, separated stems, and A/B clips
+analysis/stems/
+analysis/clips/
+analysis/stem_clips/
+analysis/ab_clips/
+analysis/plots/
+*.wav
+*.mp3
