@@ -29,15 +29,16 @@ def build_sidechain_automation(drum_hits: Dict[str, list]) -> Dict[str, np.ndarr
     sc_bass  = np.ones(AUTO_LEN, dtype=np.float32)
 
     for cyc in [0, 64]:
-        # Drop 1A / 2A: exact phase-aligned Future Bass sidechain (Kick peaks 25..95ms, deep breath at +140..160ms!)
+        # Drop 1A / 2A: exact 25ms-measured sidechain!
+        # Bass kicks duck sharply (42ms hold + 165ms smooth recovery); Beat 3 snare only ducks bass -2dB (depth 0.22)!
         for bar, s16, vel in drum_hits["kick"]:
             if (25 + cyc) <= bar <= (40 + cyc):
-                _apply_sc_duck(sc_synth, bar_time(bar, s16), depth=0.96, hold_ms=115.0, rel_ms=145.0, curve=1.45)
-                _apply_sc_duck(sc_bass,  bar_time(bar, s16), depth=0.98, hold_ms=120.0, rel_ms=140.0, curve=1.45)
+                _apply_sc_duck(sc_synth, bar_time(bar, s16), depth=0.96,  hold_ms=110.0, rel_ms=145.0, curve=1.45)
+                _apply_sc_duck(sc_bass,  bar_time(bar, s16), depth=0.985, hold_ms=42.0,  rel_ms=165.0, curve=1.85)
         for bar, s16, vel in drum_hits["snare"]:
             if (25 + cyc) <= bar <= (40 + cyc) and s16 == 8:
-                _apply_sc_duck(sc_synth, bar_time(bar, s16), depth=0.88, hold_ms=85.0,  rel_ms=130.0, curve=1.35)
-                _apply_sc_duck(sc_bass,  bar_time(bar, s16), depth=0.80, hold_ms=75.0,  rel_ms=115.0, curve=1.35)
+                _apply_sc_duck(sc_synth, bar_time(bar, s16), depth=0.86,  hold_ms=80.0,  rel_ms=130.0, curve=1.35)
+                _apply_sc_duck(sc_bass,  bar_time(bar, s16), depth=0.22,  hold_ms=20.0,  rel_ms=65.0,  curve=1.20)
 
         # Build 2 / Build 4 (B41-B48): exact 1/2-bar pumping discovered in analyze_builds_env.py!
         for i in range(8):
@@ -45,13 +46,12 @@ def build_sidechain_automation(drum_hits: Dict[str, list]) -> Dict[str, np.ndarr
             for s16 in [0, 8]:
                 _apply_sc_duck(sc_synth, bar_time(bar, s16), depth=0.78, hold_ms=65.0, rel_ms=165.0, curve=1.25)
 
-        # Drop 1B / 2B: EXACT phase-matched EDM sidechain!
-        # Kick peaks +35..95ms (-4.6dB), cuts ~120ms -> synths/bass stay deeply ducked through +150ms (-11.4dB dip!) -> surge back by +275ms!
+        # Drop 1B / 2B: EXACT 25ms-measured EDM sidechain!
         for i in range(15):
             bar = 49 + cyc + i
             for s16 in [0, 8]:
                 _apply_sc_duck(sc_synth, bar_time(bar, s16), depth=0.97, hold_ms=142.0, rel_ms=155.0, curve=1.55)
-                _apply_sc_duck(sc_bass,  bar_time(bar, s16), depth=0.98, hold_ms=148.0, rel_ms=150.0, curve=1.55)
+                _apply_sc_duck(sc_bass,  bar_time(bar, s16), depth=0.94, hold_ms=105.0, rel_ms=195.0, curve=1.45)
 
         # Light pumping in Build 1 B21-B23 on 4-on-floor kicks
         for bar, s16, vel in drum_hits["kick"]:
