@@ -78,7 +78,7 @@ bs_f_inst = bs_f * (0.97 + 0.24 * pdecay(0.022, bs_tr));
 bs_benv   = gate_ms(66.0, bs_tr) : en.adsr(0.012, 0.018, 0.94, 0.024);
 // Attenuate tonal body smoothly when bs_pitch sweeps up into B48's high-passed >700Hz roll!
 bs_body_w = max(0.18, min(1.0, (680.0 - bs_f) / 420.0));
-bs_body   = os.hs_oscsin(bs_f_inst, bs_tr) * bs_benv * 1.65 * bs_body_w;
+bs_body   = os.hs_oscsin(bs_f_inst, bs_tr) * bs_benv * 1.25 * bs_body_w;
 // Crisp 0..10ms snare transient snap + stereo wire tail
 bs_snap   = (nM : fi.bandpass(2, 1300.0, 13500.0)) * perc(0.0002, 0.014, bs_tr) * 0.92;
 bs_noiL   = (nL : fi.bandpass(2, max(1100.0, bs_f * 2.2), 14000.0)) * perc(0.0005, 0.068, bs_tr) * 0.72;
