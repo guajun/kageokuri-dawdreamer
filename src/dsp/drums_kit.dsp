@@ -12,6 +12,7 @@ t_crash  = hslider("t_crash",  0, 0, 1, 0.001);
 t_ride   = hslider("t_ride",   0, 0, 1, 0.001);
 t_perc   = hslider("t_perc",   0, 0, 1, 0.001);
 t_tom    = hslider("t_tom",    0, 0, 1, 0.001);
+tom_pitch = hslider("tom_pitch", 140.0, 75.0, 420.0, 1.0) : si.smooth(ba.tau2pole(0.004));
 
 // Sample-accurate rising-edge trigger, latched velocity, and FULL-PEAK percussive decay envelope!
 edge(x) = (x > 0.03) & (x' <= 0.03);
@@ -91,14 +92,14 @@ metal = (os.square(312.0) + os.square(458.0) + os.square(637.0) + os.square(845.
       : fi.highpass(3, 6200.0);
 
 ch_tr = edge(t_ch); ch_v = vlat(t_ch);
-ch_env = perc(0.0003, 0.038, ch_tr);
-chL = ((nL : fi.highpass(2, 7200.0)) * 0.85 + metal * 0.42) * ch_env * ch_v * 0.52;
-chR = ((nR : fi.highpass(2, 7500.0)) * 0.85 + metal * 0.42) * ch_env * ch_v * 0.50;
+ch_env = perc(0.00025, 0.028, ch_tr);
+chL = ((nL : fi.highpass(2, 7400.0)) * 0.88 + metal * 0.36) * ch_env * ch_v * 0.48;
+chR = ((nR : fi.highpass(2, 7700.0)) * 0.88 + metal * 0.36) * ch_env * ch_v * 0.46;
 
 oh_tr = edge(t_oh); oh_v = vlat(t_oh);
-oh_env = perc(0.0008, 0.24, oh_tr);
-ohL = ((nL : fi.highpass(2, 5800.0)) * 0.78 + metal * 0.52) * oh_env * oh_v * 0.48;
-ohR = ((nR : fi.highpass(2, 6100.0)) * 0.78 + metal * 0.52) * oh_env * oh_v * 0.50;
+oh_env = perc(0.0005, 0.145, oh_tr);
+ohL = ((nL : fi.highpass(2, 6800.0)) * 0.85 + metal * 0.42) * oh_env * oh_v * 0.44;
+ohR = ((nR : fi.highpass(2, 7100.0)) * 0.85 + metal * 0.42) * oh_env * oh_v * 0.46;
 
 // --- 6. CRASH & RIDE CYMBALS ---
 cr_tr = edge(t_crash); cr_v = vlat(t_crash);
@@ -118,7 +119,10 @@ perc_m = (os.hs_oscsin(820.0 + 380.0 * pdecay(0.008, p_tr), p_tr) * 0.65
        + (nM : fi.bandpass(2, 1800.0, 6200.0)) * 0.45) * perc(0.0003, 0.028, p_tr) * p_v * 0.65;
 
 tm_tr = edge(t_tom); tm_v = vlat(t_tom);
-tom_m = os.hs_oscsin(95.0 + 135.0 * pdecay(0.040, tm_tr), tm_tr) * perc(0.0008, 0.16, tm_tr) * tm_v * 0.92;
+tm_f  = max(75.0, min(420.0, tom_pitch));
+tom_m = (os.hs_oscsin(tm_f * (0.85 + 0.65 * pdecay(0.032, tm_tr)), tm_tr) * 0.92
+       + (nM : fi.bandpass(2, 900.0, 4800.0)) * perc(0.0003, 0.012, tm_tr) * 0.35)
+       * perc(0.0006, 0.145, tm_tr) * tm_v * 0.96;
 
 // Stereo Drum Bus Sum + tight room ambience on non-kick drums
 nonkickL = snareL + clapL + bsnareL + chL + ohL + crL + rdL + perc_m * 0.82 + tom_m * 0.72;
