@@ -12,14 +12,20 @@ env2 = en.adsr(0.0010, 0.09, 0.0, 0.10, gate);
 env3 = en.adsr(0.0008, 0.04, 0.0, 0.05, gate);
 env_h = en.adsr(0.0006, 0.012, 0.0, 0.010, gate);
 
+// Ostinato (F5-Bb5, <1020Hz) warm bell-felt; Outro B sparkle (>1020Hz) slightly gentler & airy into 5-14kHz!
+is_spark = max(0.0, min(1.0, (freq - 1020.0) / 180.0));
 sig = (os.osc(freq) * 0.96 + os.osc(freq * 1.0003) * 0.24) * env1
-    + os.osc(min(18500.0, freq * 2.0012)) * 0.16 * env2
-    + os.osc(min(18500.0, freq * 3.0040)) * 0.065 * env3
-    + (no.noise : fi.bandpass(2, 1200.0, 4800.0)) * env_h * 0.075;
+    + os.osc(min(18500.0, freq * 2.0012)) * (0.16 + 0.08 * is_spark) * env2
+    + os.osc(min(18500.0, freq * 3.0040)) * (0.065 + 0.06 * is_spark) * env3
+    + os.osc(min(18500.0, freq * 4.0090)) * (0.055 * is_spark) * env3
+    + (no.noise : fi.bandpass(2, 1200.0, 9500.0)) * env_h * (0.075 + 0.05 * is_spark);
 
-voice = sig * (0.76 * (gain ^ 1.15)) : fi.highpass(1, 320.0) : fi.lowpass(2, 5400.0);
-// Slightly left-of-center dry image matching measured L-R = +0.7..1.5 dB
-process = voice <: *(0.74), *(0.66);
+fc_ost = 5600.0 + 7500.0 * is_spark;
+lvl_ost = 0.76 * (1.0 - 0.22 * is_spark);
+voice = sig * (lvl_ost * (gain ^ 1.15)) : fi.highpass(1, 320.0) : fi.lowpass(2, fc_ost);
+panL = 0.74 * (1.0 - is_spark) + 0.44 * is_spark;
+panR = 0.66 * (1.0 - is_spark) + 0.88 * is_spark;
+process = voice <: *(panL), *(panR);
 
 // Exact 3/16th (300.0ms = 13230 samples at 44100Hz, 150 BPM) Stereo Ping-Pong Delay!
 d_samp = 13230;
